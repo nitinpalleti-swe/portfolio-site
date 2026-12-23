@@ -16,7 +16,7 @@ Based in Dallas–Fort Worth, TX. Open to hybrid or remote.
 ## What he brings to an applied AI team
 - An AI agent taken all the way to production in regulated finance: Agentic Compass, through senior engineering lead reviews, UAT and production (see project-agentic-compass).
 - Guardrails by design: human-approved writes, least-privilege routing and append-only audit trails.
-- Evals as release gates: an LLM-judged test suite with a deploy threshold and a held-out set (Ask Nitin's evaluation suite).
+- Evals with published results: rules plus an LLM judge, a 90% target and a held-out set (Ask Nitin's evaluation suite).
 - 9 years owning production services: deployments, monitoring and incident triage.
 - Grounded answers over confident guesses: citations, evidence labels and documented limits.
 

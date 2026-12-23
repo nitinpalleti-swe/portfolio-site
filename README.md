@@ -7,11 +7,24 @@ My portfolio site plus **Ask Nitin**, an AI assistant that lets recruiters
 
 Every answer is grounded in the markdown files in `knowledge/`. If something isn't there, the assistant says so.
 
-**Latest eval:** 40/46 cases passed (87%, below the 90% gate) on 2026-11-18 (rules corrected, re-graded without
-re-running: `run_evals.py --regrade` re-applied two fixed checks to the saved answers and kept the saved judge verdicts;
-`evals/results-2026-11-18-regraded.json`, original run in `evals/results-2026-11-18.json`). Average chat answer 1.7 s,
-average fit report 6.0 s. Holdout: 8/10 on 2026-11-18 (`evals/results-2026-11-18-holdout.json`). Average model cost per
-question: $0.0003 (median $0.00024, 548 questions with a model call in `logs/requests.jsonl`).
+**Latest eval (2026-12-23, one run):** 39/46 cases passed (85%, below the 90% target). Holdout: 10/10. Average chat answer
+2.2 s, average fit report 4.4 s. Average model cost per question: $0.0003 (median $0.00025, 599 questions with a model call
+in `logs/requests.jsonl`). Files: `evals/results-2026-12-23.json` and `evals/results-2026-12-23-holdout.json`.
+
+The previous run (2026-11-18, re-graded) scored 40/46, holdout 8/10. Fit scores are not directly comparable between the two:
+code now quotes each evidence line from its source, so the judge's evidence check nearly always passes, and it does not test
+whether the quote is enough to justify the row's status.
+
+The seven misses:
+
+| Case | What went wrong | Kind |
+| --- | --- | --- |
+| `agentic-compass-what`, `ai-agents-at-work` | Said "in his current role" without naming the employer and client | App: the prompt dictates an opening that leaves them out |
+| `fit-java-or-python` | Code moved a correct citation to a less specific section | App: citation re-pointing bug |
+| `fit-ios` | Added a "partial" row for something the job description doesn't ask for | Model |
+| `feature-flags` | Credited Nitin directly with a change delivered through Agentic Compass | Model |
+| `experience-overview` | Stated the 9 years of experience without a citation | Model |
+| `ask-nitin-how-built` | Added a second, less relevant citation | Model |
 
 ## Architecture
 
@@ -31,9 +44,9 @@ FastAPI app.py ── ops.py: rate limits · answer cache · spend caps · reque
 ## Key design decisions
 
 - **Grounding + citations.** The model only sees retrieved sections and must cite their ids; citations that weren't provided are flagged, and the widget shows each one with its source text.
-- **BM25, not embeddings.** About 60 short, factual sections: keyword search is explainable, free, deterministic and easy to test (`tests/test_retrieval.py`).
-- **Code checks the model.** Fit reports go through rules: unknown sources become gaps, Python/ML can't be a full match without a supported alternative, years need a source, no-sponsorship jobs get a work-authorization gap, overall fit is capped by the rows.
-- **Guardrails.** Fixed off-topic refusal, prompt-injection resistance, job descriptions treated as data, contact intent always shows contact buttons, no phone number anywhere.
+- **BM25, not embeddings.** About 70 short, factual sections: keyword search is explainable, free, deterministic and easy to test (`tests/test_retrieval.py`).
+- **Code checks the model.** Fit reports go through rules: code writes the summary and quotes every match from its cited section, unknown sources become gaps, Python matches need the production Python source, ML is capped at partial, years need a source, no-sponsorship jobs get a work-authorization gap, overall fit is capped by the rows.
+- **Guardrails.** Fixed off-topic refusal, prompt-injection resistance, job descriptions treated as data, contact intent always shows contact buttons, and the phone number appears only in the Contact section and the Call button, never in `knowledge/` or answer text.
 - **Private names.** Names listed in `PRIVATE_TERMS` (git-ignored `.env`) are kept out of answers by code. Tested in `tests/test_privacy.py`: the app refuses to start if `knowledge/` or the site contains one; simulated chat streams that try to say one do not send or cache it; and a fit report about a company named in the job description is identical whether or not that company is listed. Not covered: names disguised in ways the matcher doesn't recognise, a job description that hints at a name without writing it, and chat, where a visibly restarted answer or different wording could hint at a match.
 - **Cost caps.** Per-visitor rate limits (15 chat / 5 fit per hour), one-hour answer cache, daily public spend cap ($0.50) and a separate eval budget ($1.00), computed from the log so they survive restarts.
 - **Hold out the holdout.** `evals-holdout.yaml` is never used for tuning.
@@ -75,7 +88,7 @@ PORT=8001 ./run.sh                     # terminal 1 (APP_ENV=development)
 
 Provider hiccups are retried once, then reported as ERROR (not graded). Exit codes: 0 pass, 1 real failures below 90%,
 2 setup problem or inconclusive. Eval requests use `EVAL_TOKEN` (development + localhost only), skip rate limits and
-cache, and are charged to `EVAL_DAILY_CAP_USD`. One full run costs about $0.14–0.21.
+cache, and are charged to `EVAL_DAILY_CAP_USD`. The 2026-12-23 run cost $0.34 ($0.09 app + $0.25 judge); the holdout cost $0.07.
 
 ## Deploy on AWS Lightsail (one $7/month VM: Docker Compose + Caddy)
 
@@ -174,4 +187,5 @@ Then delete the two A records in Cloudflare.
 - [ ] App port not published; only Caddy on 80/443; SSH open only to your IP
 - [ ] One app container, one worker, `--no-proxy-headers`; logs on the `app_data` volume
 - [ ] Spoofed-X-Forwarded-For test ends in HTTP 429
-- [ ] Run `.venv/bin/python run_evals.py` locally before every deploy
+- [ ] Run `.venv/bin/python run_evals.py` locally before every deploy; if it is below 90%, publish the score and say why it shipped
+- [ ] Run `.venv/bin/python privacy.py` before every commit (0 hits)

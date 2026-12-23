@@ -2,7 +2,7 @@
 Sources: README of github.com/nitinpalleti-swe/paymentops-workbench; portfolio/index.html (Featured work).
 
 ## Overview
-PaymentOps Workbench (Payment Investigation Workbench) is a personal project Nitin designed and built independently in 2026. It is a local-first, synthetic-data-only workbench for investigating payment exceptions and evaluating AI-assisted review behavior before promotion. It uses Python, Java and TypeScript across three services (React, Spring Boot, FastAPI). Source: github.com/nitinpalleti-swe/paymentops-workbench.
+PaymentOps Workbench (Payment Investigation Workbench) is a personal project Nitin designed and built independently in 2026. It is a local-first, synthetic-data-only workbench for investigating payment exceptions and evaluating AI-assisted review behavior before promotion. It is a local prototype whose AI step runs on a deterministic mock, not a live model. It uses Python, Java and JavaScript across three services (React, Spring Boot, FastAPI). Source: github.com/nitinpalleti-swe/paymentops-workbench.
 
 ## The problem it addresses
 "Payment investigation is an evidence problem, not a text-generation problem." An operator needs recorded event history, the policy revision in force at the time, missing information, and a clear human-review boundary. The project makes those facts deterministic first, then places any AI behavior behind typed contracts, source-ID validation, timeouts and an evaluation gate. It does not connect to payment rails or move money.
@@ -36,7 +36,8 @@ React operator UI → Spring Boot business API (with PostgreSQL + pgvector) → 
 - Tenant selection is caller-controlled and is not authentication or authorization.
 - Vector retrieval uses a deterministic offline fixture, not a semantic embedding-quality claim.
 - Bedrock, a public AWS demo and the held-out evaluation remain unverified and blocked on documented access, budget, independent-adapter and human-review gates.
-- The local recovery rehearsal has one recorded table-name blocker, so restore/rollback is not yet verified.
+- Reviewer identity is a fixed synthetic value, and the draft and approval endpoints have no automated tests yet.
+- The local restore and application-only rollback rehearsals passed once on 2026-11-01; that is not an AWS restore, high availability or a recovery-time guarantee.
 
 ## Publication status
 Source is public on GitHub; verified main history was pushed on 2026-10-31. No v1.0.0 tag yet, no AWS deployment and no public demo URL.

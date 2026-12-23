@@ -19,7 +19,7 @@ const CITES = {
   4: { src: "README.md → Approval workflow", text: "Versioned synthetic review drafts, optimistic concurrency, and one durable approval audit event.", href: `${REPO}#what-is-built` },
   6: { src: "Contact → role details on request", text: "Production deployments on AWS ECS, Datadog monitoring and incident triage in his current role at MAS Global Consulting (client: JPMorganChase); details of earlier roles are available on request by email or phone.", href: "#contact" },
   7: { src: "Agentic Compass case study", text: "Human-supervised AI agent for GitHub Copilot: every remote write approved by a human, least-privilege skill routing, append-only audit log; senior-lead reviews → UAT → production.", href: "agentic-compass.html" },
-  8: { src: "portfolio-site → evals", text: "Ask Nitin's eval suite: factual, negative, off-topic, injection, leak and job-fit cases, graded by rules plus an LLM judge, with a 90% deploy gate and a separate held-out set.", href: "https://github.com/nitinpalleti-swe/portfolio-site#readme" },
+  8: { src: "portfolio-site → evals", text: "Ask Nitin's eval suite: factual, negative, off-topic, injection, leak and job-fit cases, graded by rules plus an LLM judge, with a 90% target, published results and a separate held-out set.", href: "https://github.com/nitinpalleti-swe/portfolio-site#readme" },
   5: { src: "README.md → Known limitations", text: "Bedrock, public demo and held-out evaluation remain unverified and are documented as blocked on explicit gates.", href: `${REPO}#known-limitations` },
 };
 const pop = document.getElementById("pop");

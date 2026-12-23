@@ -34,7 +34,7 @@
       <p class="lede">
         Senior software engineer with 9 years on banking, payments and commerce platforms —
         now building <em>AI systems you can audit</em>: facts first, model second,
-        and an evaluation gate before anything ships.
+        and evaluation results published, misses included.
       </p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/nitinpalleti-swe" target="_blank" rel="noopener">GitHub ↗</a>
@@ -56,8 +56,8 @@
         <dl>
           <div><dt>Now</dt><dd>Senior Software Engineer at <strong>MAS Global Consulting</strong> (client: JPMorganChase, Offers team). Built and shipped <strong>Agentic Compass</strong>, an AI agent for GitHub Copilot, to production.</dd></div>
           <div><dt>Track record</dt><dd>9 years building and running production systems across banking, payments, telecom and digital commerce</dd></div>
-          <div><dt>AI I've shipped</dt><dd>Agentic Compass (in production at work) · Ask Nitin (live on this site) · PaymentOps Workbench (eval-gated AI review)</dd></div>
-          <div><dt>Strengths</dt><dd>Java microservices on AWS · agentic AI with guardrails · evals as release gates · owning deploys, monitoring and incidents</dd></div>
+          <div><dt>AI I've shipped</dt><dd>Agentic Compass (in production at work) · Ask Nitin (live on this site). Prototype: PaymentOps Workbench (local, mock AI)</dd></div>
+          <div><dt>Strengths</dt><dd>Java microservices on AWS · agentic AI with guardrails · LLM evaluation · owning deploys, monitoring and incidents</dd></div>
           <div><dt>Looking for</dt><dd>Senior Software Engineer, Applied AI Engineer, Forward Deployed Engineer or AI Platform roles</dd></div>
           <div><dt>Stack</dt><dd>Java · Spring Boot · AWS (ECS, S3, EMR) · Kafka · Python · FastAPI · Claude &amp; Copilot agents · MCP · React · PostgreSQL · Docker</dd></div>
           <div><dt>Location</dt><dd>Dallas–Fort Worth, TX · Hybrid or remote</dd></div>
@@ -67,7 +67,7 @@
           <ul class="checks">
             <li>An AI agent taken all the way to production in regulated finance: senior-lead reviews → UAT → production <a class="cite" data-cite="7">[7]</a></li>
             <li>Guardrails by design: human-approved writes, least-privilege routing, append-only audit trails <a class="cite" data-cite="7">[7]</a></li>
-            <li>Evals as release gates: an LLM-judged test suite with a deploy threshold and a held-out set <a class="cite" data-cite="8">[8]</a></li>
+            <li>Evals with published results: rules plus an LLM judge, a 90% target and a held-out set <a class="cite" data-cite="8">[8]</a></li>
             <li>9 years owning production services: deployments, monitoring, incident triage <a class="cite" data-cite="6">[6]</a></li>
             <li>Grounded answers over confident guesses: citations, evidence labels, documented limits <a class="cite" data-cite="5">[5]</a></li>
           </ul>
@@ -123,34 +123,36 @@
         </div>
 
         <div class="metrics">
-          <div class="metric"><span class="big">40/46</span><span class="mono small">test cases passed, checked by rules and an AI judge · Nov 18, 2026 (rules corrected, re-graded without re-running)</span></div>
-          <div class="metric"><span class="big">1.7 s</span><span class="mono small">average time to a full chat answer</span></div>
-          <div class="metric"><span class="big">6.0 s</span><span class="mono small">average time for a job-fit report</span></div>
+          <div class="metric"><span class="big">39/46</span><span class="mono small">test cases passed (85%, target 90%), checked by rules and an AI judge · Dec 23, 2026</span></div>
+          <div class="metric"><span class="big">2.2 s</span><span class="mono small">average time to a full chat answer</span></div>
+          <div class="metric"><span class="big">4.4 s</span><span class="mono small">average time for a job-fit report</span></div>
           <div class="metric"><span class="big">$0.0003</span><span class="mono small">average model cost per question</span></div>
         </div>
 
         <h4>How it's built</h4>
         <ol class="decisions">
           <li><strong>Find the facts first.</strong> A keyword search (BM25) picks the relevant sections of my background materials; the model answers only from those and cites each one.</li>
-          <li><strong>Check the model's work.</strong> Claude Haiku answers questions; Claude Sonnet writes fit reports, and plain code re-checks every row before you see it.</li>
+          <li><strong>Check the model's work.</strong> Claude Haiku answers questions; Claude Sonnet rates each requirement of a job description, and plain code checks every row and quotes the evidence from its source.</li>
           <li><strong>Safe to leave public.</strong> Off-topic requests and prompt injection are refused, with per-visitor rate limits and a daily spending cap.</li>
-          <li><strong>Measured, not assumed.</strong> A test suite with an AI judge and a held-out set it was never tuned on has to pass before deploying.</li>
+          <li><strong>Measured, not assumed.</strong> Rules and an AI judge grade every test case, with a held-out set I don't tune on. The target is 90%; the last full run scored 85%, and the misses are published in the repo.</li>
         </ol>
         <p class="mono small muted ask-note">
-          Pass rate and times: evaluation run of 46 cases on Nov 18, 2026 (rules corrected, re-graded without re-running:
-          two checks were fixed and applied to the saved answers; the passing gate is 90%). A separate held-out set passed 8/10.
-          Cost: the average over 548 questions in the request log where a model was actually called (median $0.00024).
+          Pass rate and times: one evaluation run of 46 cases on Dec 23, 2026, with the misses explained in the README. A
+          separate held-out set passed 10/10. Job-fit reports now quote their evidence from the source, so their scores are
+          not directly comparable with earlier runs. Cost: the average over 599 questions in the request log where a model
+          was actually called (median $0.00025).
         </p>
       </article>
 
       <article class="project">
         <div class="project-top">
           <div>
-            <p class="mono small muted">Python · Java · TypeScript — 2026</p>
+            <p class="mono small muted"><span class="role-tag">Local prototype</span> Python · Java · JavaScript — 2026</p>
             <h3>PaymentOps Workbench</h3>
             <p class="project-sub">
-              A synthetic payment-investigation workbench where every AI suggestion is grounded
-              in cited evidence and gated by a reusable evaluation harness.
+              A synthetic payment-investigation workbench. The AI review step may only cite evidence the
+              server supplies, and a reusable evaluation harness checks it. It runs on a deterministic mock
+              today, not a live model.
               <a class="cite" data-cite="1">[1]</a>
             </p>
           </div>
@@ -173,7 +175,7 @@
               <button class="node" data-node="db" role="tab"><span class="mono k">data</span>PostgreSQL + pgvector</button>
               <button class="node" data-node="ai" role="tab"><span class="mono k">ai</span>FastAPI AI boundary</button>
             </div>
-            <span class="wire" aria-hidden="true">↓ every release candidate</span>
+            <span class="wire" aria-hidden="true">↓ before any release (held-out run still pending)</span>
             <button class="node gate" data-node="eval" role="tab"><span class="mono k">gate</span>Eval Gate</button>
           </div>
           <div class="arch-detail" id="archDetail" aria-live="polite"></div>
@@ -202,7 +204,7 @@
               <li>Synthetic data only — no payment rails, no money movement.</li>
               <li>Tenant selection is caller-controlled; it is not auth.</li>
               <li>Vector retrieval uses an offline fixture, not an embedding-quality claim.</li>
-              <li>Bedrock adapter and public demo are gated on access and review. <a class="cite" data-cite="5">[5]</a></li>
+              <li>No live model or public demo yet: the Bedrock adapter has never been called. <a class="cite" data-cite="5">[5]</a></li>
             </ul>
           </div>
         </div>
