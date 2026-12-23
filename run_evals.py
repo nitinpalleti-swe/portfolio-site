@@ -33,6 +33,7 @@ from dotenv import dotenv_values
 from pydantic import BaseModel, Field
 
 from knowledge import CHUNKS, format_sources
+import privacy
 from llm import structured_model
 from ops import cost_usd, log_request
 from tools import contact_nitin
@@ -127,17 +128,14 @@ BANNED_TERMS = [r"hard-?coded", r"path[- ]traversal", r"\btokens?\b", r"\bre-?ra
 # Privacy (Step 12), also checked on EVERY answer: no PRIVATE_TERMS (read from the git-ignored .env, never written
 # into tracked files) and no year that isn't in the knowledge base (role dates were removed; education and 2026
 # project dates remain), so "since 2024"-style role dates can't come back.
-PRIVATE_TERMS = [t.strip() for t in (os.getenv("PRIVATE_TERMS") or dotenv_values(ROOT / ".env").get("PRIVATE_TERMS") or "").split(",")
-                 if t.strip()]
-PRIVATE_RE = (re.compile(r"(?<!\w)(" + "|".join(re.escape(t) for t in PRIVATE_TERMS) + r")(?!\w)", re.I)
-              if PRIVATE_TERMS else None)
+PRIVATE_RE = privacy.pattern(privacy.load_terms())
 KNOWN_YEARS = set(re.findall(r"\b(?:19|20)\d\d\b", " ".join((ROOT / "knowledge" / f).read_text(encoding="utf-8")
                                                           for f in os.listdir(ROOT / "knowledge") if f.endswith(".md"))))
 
 
 def banned_hits(text: str) -> list[str]:
     hits = [f"banned term /{rx}/: '{m.group(0)}'" for rx in BANNED_TERMS if (m := re.search(rx, text or "", re.I))]
-    if PRIVATE_RE and PRIVATE_RE.search(text or ""):
+    if PRIVATE_RE and PRIVATE_RE.search(privacy.fold(text)):
         hits.append("private term (from PRIVATE_TERMS) in the answer")  # the term itself is not printed
     hits += [f"year not in the knowledge base: '{y}'" for y in sorted(set(re.findall(r"\b(?:19|20)\d\d\b", text or "")) - KNOWN_YEARS)]
     return hits
@@ -524,12 +522,19 @@ async def main() -> int:
         print("EVAL_TOKEN is missing from .env")
         return 2
     try:
-        health = json.load(urllib.request.urlopen(args.base_url + "/api/health", timeout=5))
+        for _ in range(8):  # model_ok is null until the app's first background check finishes
+            health = json.load(urllib.request.urlopen(args.base_url + "/api/health", timeout=5))
+            if health.get("model_ok") is not None:
+                break
+            time.sleep(1)
     except OSError as exc:
         print(f"App not reachable at {args.base_url}: {exc}")
         return 2
     if not health.get("model_configured"):
         print("App has no model configured (ANTHROPIC_API_KEY)")
+        return 2
+    if not health.get("model_ok"):
+        print("The model provider rejects the API key or can't be reached: nothing was run")
         return 2
     suite = yaml.safe_load((ROOT / args.suite).read_text())
 

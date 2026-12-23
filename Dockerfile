@@ -9,7 +9,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Only what the running app needs: no .env, tests, evals or local logs (see .dockerignore).
-COPY app.py knowledge.py llm.py ops.py tools.py ./
+COPY app.py knowledge.py llm.py ops.py privacy.py tools.py ./
 COPY knowledge ./knowledge
 COPY portfolio ./portfolio
 

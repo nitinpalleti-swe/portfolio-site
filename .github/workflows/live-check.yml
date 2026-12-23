@@ -1,0 +1,28 @@
+# Once a day: is the live site up, and does the model provider still accept its API key?
+# A failed run makes GitHub email the repository owner. No secrets, no paid calls.
+name: Live check
+
+on:
+  schedule:
+    - cron: "17 14 * * *"  # 14:17 UTC, morning in Dallas
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Home page and assistant
+        run: |
+          # Retries cover a short network problem and the few seconds a fresh check takes.
+          for attempt in 1 2 3 4 5; do
+            home=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://nitinpalleti.com/ || true)
+            model_ok=$(curl -sf --max-time 15 https://nitinpalleti.com/api/health | jq -r '.model_ok' || echo unreachable)
+            echo "attempt $attempt: home=$home model_ok=$model_ok"
+            if [ "$home" = 200 ] && [ "$model_ok" = true ]; then exit 0; fi
+            if [ "$attempt" -lt 5 ]; then sleep 60; fi
+          done
+          echo "::error::The live site is down, or the model provider rejects its API key."
+          exit 1

@@ -13,7 +13,7 @@ HAIKU = {"model": "claude-haiku-5-5", "input": 1_000_000, "output": 1_000_000, "
 def test_cost_uses_per_model_prices():
     assert ops.cost_usd([HAIKU]) == pytest.approx(0.10 + 0.50 + 0.01)
     sonnet = {**HAIKU, "model": "claude-sonnet-5-5"}
-    assert ops.cost_usd([sonnet]) == pytest.approx(2.00 + 10.00 + 0.20)
+    assert ops.cost_usd([sonnet]) == pytest.approx(2.00 + 10.00 + 0.10)
 
 
 def test_unknown_model_priced_as_most_expensive():

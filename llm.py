@@ -119,3 +119,18 @@ def model_configured() -> bool:
     if LLM_PROVIDER == "anthropic":
         return bool(os.getenv("ANTHROPIC_API_KEY"))
     return False
+
+
+async def provider_ok(timeout: float = 5.0) -> bool:
+    """Does the provider accept our key right now? Uses the free models list, so it costs nothing."""
+    if LLM_PROVIDER != "anthropic" or not model_configured():
+        return False
+    import anthropic
+
+    try:
+        async with anthropic.AsyncAnthropic(timeout=timeout, max_retries=0) as client:
+            await client.models.list(limit=1)
+        return True
+    except Exception as exc:
+        print(f"[health] model check failed: {type(exc).__name__}")  # the type only: the message may hold details
+        return False

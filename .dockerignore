@@ -20,3 +20,6 @@ Caddyfile
 deploy/
 README.md
 run.sh
+docs/
+ROADMAP.md
+.github/

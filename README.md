@@ -34,6 +34,7 @@ FastAPI app.py ── ops.py: rate limits · answer cache · spend caps · reque
 - **BM25, not embeddings.** About 60 short, factual sections: keyword search is explainable, free, deterministic and easy to test (`tests/test_retrieval.py`).
 - **Code checks the model.** Fit reports go through rules: unknown sources become gaps, Python/ML can't be a full match without a supported alternative, years need a source, no-sponsorship jobs get a work-authorization gap, overall fit is capped by the rows.
 - **Guardrails.** Fixed off-topic refusal, prompt-injection resistance, job descriptions treated as data, contact intent always shows contact buttons, no phone number anywhere.
+- **Private names.** Names listed in `PRIVATE_TERMS` (git-ignored `.env`) are kept out of answers by code. Tested in `tests/test_privacy.py`: the app refuses to start if `knowledge/` or the site contains one; simulated chat streams that try to say one do not send or cache it; and a fit report about a company named in the job description is identical whether or not that company is listed. Not covered: names disguised in ways the matcher doesn't recognise, a job description that hints at a name without writing it, and chat, where a visibly restarted answer or different wording could hint at a match.
 - **Cost caps.** Per-visitor rate limits (15 chat / 5 fit per hour), one-hour answer cache, daily public spend cap ($0.50) and a separate eval budget ($1.00), computed from the log so they survive restarts.
 - **Hold out the holdout.** `evals-holdout.yaml` is never used for tuning.
 
@@ -48,6 +49,16 @@ It creates `.venv` with Python 3.12, installs requirements, and creates `.env` f
 client address from `X-Forwarded-For`, which would let anyone dodge the rate limit.
 
 Tests: `.venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m pytest -q tests/`
+
+## Monitoring
+
+`/api/health` returns `model_ok`: whether the model provider accepts the API key, checked with a free call in the
+background at most every 15 minutes (every minute after a failure). `.github/workflows/live-check.yml` reads it and the
+home page once a day; a failed run makes GitHub email me.
+
+It does not catch: an empty credit balance or a reached spend cap (the free call can still succeed), a retired model
+name, wrong or slow answers, or an outage that starts and ends between two daily checks. GitHub also pauses scheduled
+workflows in public repositories after 60 days without activity.
 
 ## Evals
 

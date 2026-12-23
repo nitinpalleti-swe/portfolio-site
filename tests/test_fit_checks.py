@@ -3,6 +3,8 @@
 Run:  .venv/bin/python -m pytest -q tests/
 """
 
+import re
+
 import pytest
 
 from app import FitReport, FitRequirement, check_fit_report
@@ -74,7 +76,7 @@ def test_overall_fit_capped_by_rows():
     ])
     fixed, _ = check_fit_report(report, "job text")
     assert fixed.overall_fit == "partial"
-    assert len(fixed.summary.split()) == 60
+    assert fixed.summary == "Partial fit: 1 of 2 requirements match and 0 partly match. Gaps: Swift."
 
 
 # Evidence naming an employer/project must cite a source about it: re-point when one fits, otherwise downgrade.
@@ -115,3 +117,58 @@ def test_citation_stays_when_no_sibling_has_the_evidence():
     fixed, notes = check("GraphQL", "experience-earlier#3", status="partial", evidence="Built GraphQL federation gateways.")
     assert fixed.requirements[0].source_id == "experience-earlier#3"
     assert not any("citation moved" in n for n in notes)
+
+
+def test_evidence_is_always_a_quote_from_the_cited_section():
+    from app import CHUNKS_BY_ID
+    fixed, _ = check("CI/CD and JUnit", "skills#5", evidence="His skills list Jenkins, CI/CD and JUnit.")
+    row = fixed.requirements[0]
+    assert row.status == "match" and "JUnit" in row.evidence and "Jenkins" not in row.evidence
+    assert row.evidence in CHUNKS_BY_ID["skills#5"].text
+
+
+def test_quote_is_the_sentence_about_the_requirement():
+    fixed, _ = check("Datadog monitoring", "experience-jpmc-offers#6", evidence="Onboarded services to Datadog APM.")
+    assert "Datadog" in fixed.requirements[0].evidence
+
+
+def test_partial_row_citing_the_wrong_project_does_not_keep_the_claim():
+    fixed, notes = check("LLM evaluation", "project-ask-nitin#8", status="partial",
+                         evidence="Agentic Compass has two-layer evals; Ask Nitin has an evaluation suite with an LLM judge.")
+    row = fixed.requirements[0]
+    assert row.status == "partial" and "Agentic Compass" not in row.evidence and notes
+
+
+def test_gap_evidence_is_fixed_except_for_authorization_and_location():
+    from app import GAP_EVIDENCE
+    assert check("Swift", "skills#4", status="gap", evidence="No Swift at Initech.")[0].requirements[0].evidence == GAP_EVIDENCE
+    assert "H-1B" in check("US citizen", "looking-for#3", status="gap")[0].requirements[0].evidence
+
+
+def test_every_quote_from_every_section_is_clean():
+    """No quote may start or stop in the middle of a quotation, a bracket or an abbreviation."""
+    import app
+    checked = 0
+    for chunk in app.CHUNKS:
+        parts = app.sentences(chunk.text)
+        assert parts, chunk.id
+        for sentence in parts:
+            # each sentence asked for by its own words, by its first word only (forces the long ones to be shortened), and by nothing
+            for quote in (app.shorten(sentence, set(app.tokenize(sentence))), app.shorten(sentence, set()), app.source_quote(chunk.id)):
+                checked += 1
+                where = f"{chunk.id}: {quote}"
+                assert quote.count('"') % 2 == 0, where
+                assert all(quote.count(a) == quote.count(b) for a, b in ("()", "[]")), where
+                assert quote.rstrip("…") in chunk.text, where
+                command_or_contact = chunk.id.startswith("project-paymentops#") and quote.startswith("make ") or chunk.id == "profile#6"
+                assert command_or_contact or (re.match(r'[A-Z0-9"]', quote) and re.search(r'[.!?…]["\')]?$', quote)), where
+                assert not re.search(r"(?:\b[A-Z]\.){2,}$|\b(e\.g|i\.e|vs|etc)\.$", quote), where
+    assert checked > 500
+
+
+def test_quotes_that_used_to_break():
+    import app
+    assert app.source_quote("project-agentic-compass#1").startswith('Agentic Compass ("Understand. Route. Build. Prove.") is a human-supervised')
+    assert app.source_quote("education#1").startswith("M.S. in Computer Science, The University of Texas at Arlington")
+    assert app.sentences("He uses tools, e.g. Kafka. He works in the U.S. Army style (see No. 5). Done") == [
+        "He uses tools, e.g. Kafka.", "He works in the U.S. Army style (see No. 5).", "Done"]

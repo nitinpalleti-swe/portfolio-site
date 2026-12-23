@@ -34,3 +34,12 @@ def test_masters_ranks_first():
 
 def test_no_phone_number_in_knowledge():
     assert not any(knowledge.PHONE_LIKE.search(c.text) for c in knowledge.CHUNKS)
+
+
+def test_a_role_section_brings_the_section_that_names_the_role_and_stack(monkeypatch, tmp_path):
+    """java-and-aws (eval 2026-11-18): the AWS section was retrieved without the one that says the role uses Java."""
+    from test_privacy import chat_events
+    events = chat_events(monkeypatch, tmp_path, "ok", question="Which of his jobs used Java and AWS?")
+    ids = [s["id"] for s in events[0]["sources"]]
+    assert {"experience-jpmc-offers#1", "experience-jpmc-offers#3", "experience-earlier#1"} <= set(ids)
+    assert len(ids) == len(set(ids))

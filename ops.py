@@ -27,7 +27,7 @@ LOG_PATH = Path(os.getenv("LOG_DIR") or ROOT / "logs") / "requests.jsonl"
 # Unknown models are priced like the most expensive entry, so the spend cap errs on the safe side.
 PRICES = {
     "claude-haiku-5-5":  {"input": 0.10, "output": 0.50,  "cache_write": 0.125, "cache_read": 0.01},
-    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_write": 2.50,  "cache_read": 0.20},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_write": 2.50,  "cache_read": 0.10},
     "claude-sonnet-5":   {"input": 2.00, "output": 10.00, "cache_write": 2.50,  "cache_read": 0.20},  # fallback model
     "claude-opus-5-5":   {"input": 4.00, "output": 20.00, "cache_write": 5.00,  "cache_read": 0.20},  # for eval comparisons
 }
